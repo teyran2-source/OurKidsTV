@@ -942,6 +942,15 @@ button:disabled {
   gap: 14px;
   text-align: center;
 }
+.osd .warn {
+  border: 2px solid var(--yel);
+  border-radius: 6px;
+  padding: 8px 14px;
+}
+.osd .warn b {
+  color: var(--yel);
+  font-weight: 400;
+}
 @media (max-width: 480px) {
   .osd {
     padding: 8px 12px;
@@ -1755,7 +1764,7 @@ button:disabled {
 </style>
 <div id="panel" role="dialog" aria-modal="true" aria-label="Shows, limits and bedtime" hidden></div>
 <section class="shelf" id="shelf"><div><h2 id="st"></h2><p id="sp"></p><div id="sm"></div><div id="tapes"></div></div></section>
-<section class="note"><h2>For grown-ups</h2><p>A free TV for young children. Stories play from official or studio-linked YouTube channels in YouTube's own player, so its logo, titles and ads can still appear. If a video does not start by itself, press play on it.</p>
+<section class="note"><h2>For grown-ups</h2><p>A free TV for young children. Stories play from official or studio-linked YouTube channels in YouTube's own player, so its logo and titles can still appear. <b>YouTube may also show ads, and they are not always made for children.</b> We cannot block or choose them, so stay close when a story starts and press Skip when it appears. If a video does not start by itself, press play on it.</p>
 <p><b>Unofficial project.</b> It is not connected to or approved by the shows, their studios or YouTube. All shows, names and characters belong to their owners.</p>
 <p>To watch on a big TV, open <a href="?tv">the TV page</a> there.</p>
 <p><a href="shows.html">The show list</a> · <a href="add-a-show.html">How to add a show</a> · <a href="terms.html">Terms and privacy</a><span hidden> · <a id="repo" href="#">Make your own version</a></span></p>
