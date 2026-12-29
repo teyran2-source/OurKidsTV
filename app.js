@@ -21,7 +21,7 @@
         height: "100%",
         host: "https://www.youtube-nocookie.com",
         videoId: ep()[2],
-        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: Math.floor(off(ep()) + A().p), origin: location.origin },
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, ...S.cc ? { cc_load_policy: 1, ...S.ch < 30 ? { cc_lang_pref: "en" } : {} } : {}, start: Math.floor(off(ep()) + A().p), origin: location.origin },
         events: {
           onReady: (e) => {
             if (me !== run) return;
@@ -33,7 +33,16 @@
           onStateChange: (e) => {
             var _a;
             if (me !== run) return;
+            if (held) {
+              if (e.data === 1) e.target.pauseVideo();
+              return;
+            }
+            if (e.data === -1) ccs = "";
             if (e.data === 1) {
+              if (ccs !== ep()[2]) {
+                ccs = ep()[2];
+                subs();
+              }
               bad = 0;
               pend.forEach((x) => S.gone[x] = 2);
               pend = [];
@@ -51,7 +60,7 @@
             if (e.data === 0) ended2();
             if (e.data === 2) setTimeout(() => {
               var _a2;
-              if (me === run && ((_a2 = pl == null ? void 0 : pl.getPlayerState) == null ? void 0 : _a2.call(pl)) === 2 && ep()[1] - cur() > 2) {
+              if (me === run && !held && ((_a2 = pl == null ? void 0 : pl.getPlayerState) == null ? void 0 : _a2.call(pl)) === 2 && ep()[1] - cur() > 2) {
                 S.paused = true;
                 draw2();
               }
@@ -251,18 +260,26 @@
       const m = (/^(ask|stop|pause|start|pair|key|find|wait|roff|now)/.exec(key) || [view && key !== "z" ? view : ""])[0];
       $("screen").classList.toggle("menu", !!m);
       document.documentElement.style.setProperty("--ar", C[S.ch].wide ? 16 / 9 : 4 / 3);
-      if (key.startsWith("tv")) play2();
-      else {
+      if (key.startsWith("tv")) {
+        if (!unhold()) play2();
+      } else {
         meter2();
-        kill();
-        $("screen").innerHTML = m ? osd[m]() : key === "z" ? sleepArt : key === "snow" ? '<div class="snow"></div>' : `<div class="off">${S.bud > 0 ? "Press Power to carry on" : "Press Power"}</div>`;
+        if (m && hold()) {
+          [...$("screen").children].forEach((x) => {
+            if (!x.classList.contains("held")) x.remove();
+          });
+          $("screen").insertAdjacentHTML("beforeend", osd[m]());
+        } else {
+          kill();
+          $("screen").innerHTML = m ? osd[m]() : key === "z" ? sleepArt : key === "snow" ? '<div class="snow"></div>' : `<div class="off">${S.bud > 0 ? "Press Power to carry on" : "Press Power"}</div>`;
+        }
         const fo = $("pin") || $("rc") || TV && $("screen").querySelector("button");
         if (fo) fo.focus({ preventScroll: true });
       }
     }
     if ($("pin")) $("err").textContent = errT;
     if (TV) fit2();
-    if (net && TV) net.push(ownSig() + key + S.vol + msg + errT + S.fin + S.join + A().i + S.lim + S.bt + S.wk + S.calm + S.chk + S.chkn + S.pass + JSON.stringify([S.hide, S.fav, S.ages, Object.keys(S.fvt), Object.keys(S.hid), Object.keys(S.gone).length, Object.keys(S.seen).length, S.at[S.ch].i, S.ch]));
+    if (net && TV) net.push(ownSig() + key + S.vol + S.cc + msg + errT + S.fin + S.join + A().i + S.lim + S.bt + S.wk + S.calm + S.chk + S.chkn + S.pass + JSON.stringify([S.hide, S.fav, S.ages, Object.keys(S.fvt), Object.keys(S.hid), Object.keys(S.gone).length, Object.keys(S.seen).length, S.at[S.ch].i, S.ch]));
     const l = on ? left2() : 0, sleepy = on && l <= 121;
     document.body.classList.toggle("sleepy", sleepy);
     $("num").textContent = on || S.m === "ask" ? String(S.ch).padStart(2, "0") : "--";
@@ -277,6 +294,8 @@
     $("pow").disabled = S.m === "asleep" || REM && !linked;
     $("gate").disabled = $("vu").disabled = $("vd").disabled = REM && !linked;
     $("pause").disabled = !on || !!view;
+    $("ccb").disabled = REM && !linked;
+    $("ccb").setAttribute("aria-pressed", !!S.cc);
     $("pause").textContent = on && S.paused ? "Play" : "Pause";
     $("up").disabled = $("dn").disabled = S.m === "asleep" || REM && !linked;
     if ($("skip")) {
@@ -628,8 +647,8 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
         err: errT,
         goal,
         msg: now() < msgT ? msg : "",
-        run: !!(pl && ready && S.m === "on" && !S.paused),
-        S: { m: S.m, ch: S.ch, at: S.at, bud: S.bud, tot: S.tot, fin: S.fin, join: S.join, kind: S.kind, lim: S.lim, bt: S.bt, wk: S.wk, calm: S.calm, day: S.day, used: Math.round(S.used), xtra: S.xtra, pass: S.pass, chk: S.chk, chkn: S.chkn, hide: S.hide, fav: S.fav, ages: S.ages, vol: S.vol, paused: S.paused, pin: S.pin ? "set" : "" },
+        run: !!(pl && ready && S.m === "on" && !S.paused && !held && !ad()),
+        S: { m: S.m, ch: S.ch, at: S.at, bud: S.bud, tot: S.tot, fin: S.fin, join: S.join, kind: S.kind, lim: S.lim, bt: S.bt, wk: S.wk, calm: S.calm, day: S.day, used: Math.round(S.used), xtra: S.xtra, pass: S.pass, chk: S.chk, chkn: S.chkn, hide: S.hide, fav: S.fav, ages: S.ages, vol: S.vol, cc: S.cc, paused: S.paused, pin: S.pin ? "set" : "" },
         h: pack(S.hid),
         g: pack(S.gone),
         v: pack(S.fvt),
@@ -786,7 +805,7 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
   /* three faces of one page: the ordinary page, the big TV, and the tablet remote */
   const REM = SITE && /[?&]remote\b/.test(Q), TV = SITE && !REM && (/[?&]tv\b/.test(Q) || /Tizen|Web0S|WebOS|SmartTV|SMART-TV|HbbTV|BRAVIA|GoogleTV|Android ?TV|VIDAA|CrKey|\bAFT/i.test(navigator.userAgent));
   let net = null, linked = false, splash = TV, errT = "", run1 = false, rq = 0, heard = 0, lost = 0;
-  let S = { m: "off", ch: 5, at: {}, bud: 0, tot: 0, fin: true, join: false, pin: "", vol: 70, paused: false, hide: {}, hid: {}, gone: {}, lim: 0, bt: "", wk: "06:00", calm: true, day: "", used: 0, xtra: 0, pass: 0, chk: 0, chkn: 0, mem: {}, seen: {}, lw: {}, fav: {}, fvt: {}, ages: [], own: [], ok: 0, rem: !PUB };
+  let S = { m: "off", ch: 5, at: {}, bud: 0, tot: 0, fin: true, join: false, pin: "", vol: 70, paused: false, hide: {}, hid: {}, gone: {}, lim: 0, bt: "", wk: "06:00", calm: true, day: "", used: 0, xtra: 0, pass: 0, chk: 0, chkn: 0, mem: {}, seen: {}, lw: {}, fav: {}, fvt: {}, ages: [], own: [], ok: 0, rem: !PUB, cc: 0 };
   try {
     if (REM) throw 0;
     const v = JSON.parse(localStorage.getItem(KEY) || "null"), o = v ? null : JSON.parse(localStorage.getItem("kids-tv-1") || "null");
@@ -987,9 +1006,17 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
     document.head.appendChild(x);
   }));
   let loadT = 0, doneT = 0, pend = [];
+  /* while an ad runs YouTube reports the ad's clock and the state -1: that is not the show's time */
+  const ad = () => {
+    try {
+      return pl.getPlayerState() === -1;
+    } catch (e) {
+      return false;
+    }
+  };
   const cur = () => {
     try {
-      if (pl && ready) {
+      if (pl && ready && !ad()) {
         const t = pl.getCurrentTime() - off(ep());
         if (t > 0 && !(now() - loadT < 8 && Math.abs(t - A().p) > 30)) return t;
       }
@@ -1009,7 +1036,58 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
     } catch (e) {
     }
     pl = null;
-    ready = false;
+    ready = held = false;
+    ccs = "";
+  };
+  /* a pause keeps the same player waiting out of sight, so carrying on is instant and does not fetch the video (and an ad) again */
+  let held = false, ccs = "";
+  const hold = () => {
+    const f = $("screen").querySelector("iframe");
+    if (held) return true;
+    if (SIM || !f || !pl || !ready || !pl.pauseVideo || S.m !== "on") return false;
+    try {
+      pl.pauseVideo();
+    } catch (e) {
+      return false;
+    }
+    f.classList.add("held");
+    return held = true;
+  };
+  const unhold = () => {
+    const f = $("screen").querySelector("iframe");
+    if (!held || !f || !pl) return false;
+    held = false;
+    [...$("screen").children].forEach((x) => {
+      if (x !== f) x.remove();
+    });
+    f.classList.remove("held");
+    mark();
+    const me = run;
+    try {
+      pl.playVideo();
+    } catch (e) {
+      return false;
+    }
+    setTimeout(() => {
+      var _a;
+      if (me === run && !held && shown.startsWith("tv") && [2, 5].includes((_a = pl == null ? void 0 : pl.getPlayerState) == null ? void 0 : _a.call(pl))) play2();
+    }, 6e3);
+    return true;
+  };
+  /* subtitles: YouTube's own, in English (or the video's language for a family's own show) */
+  const subs = () => {
+    if (SIM || !pl || !ready) return;
+    try {
+      if (S.cc) {
+        pl.loadModule("captions");
+        const t = pl.getOption("captions", "track");
+        pl.setOption("captions", "track", { languageCode: S.ch < 30 ? "en" : t && t.languageCode || "en" });
+      } else {
+        pl.setOption("captions", "track", {});
+        pl.unloadModule("captions");
+      }
+    } catch (e) {
+    }
   };
   const say = (t, retry) => {
     kill();
@@ -1061,7 +1139,7 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
     wait: () => `<div class="osd"><h2>Almost there</h2><p>Press OK once on the TV's own remote to start it.</p></div>`,
     roff: () => `<div class="osd"><h2>The TV is off</h2><button class="go" data-a="pow">Turn on</button></div>`,
     now: () => `<div class="osd"><p>Channel ${S.ch}</p><h2>${esc(C[S.ch].n)}</h2><p>${esc(first(ep()[0]))}</p></div>`,
-    pause: () => `<div class="osd"><h2>Paused</h2><p>${esc(first(ep()[0]))}</p><button class="go" data-a="play">Play</button>${TV ? '<button data-a="gate">Grown-ups</button>' : ""}</div>`,
+    pause: () => `<div class="osd"><h2>Paused</h2><p>${esc(first(ep()[0]))}</p><button class="go" data-a="play">Play</button>${TV ? `<button data-a="cc">Subtitles: ${S.cc ? "on" : "off"}</button><button data-a="gate">Grown-ups</button>` : ""}</div>`,
     code: () => `<form class="osd"><h2>${S.pin ? "Grown-ups: enter your code" : "Grown-ups: choose a 4-digit code"}</h2>${S.pin ? "" : "<p>You will need it to wake the TV or add time.</p>"}<input class="f" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4-digit code" aria-describedby="err"><p class="err" id="err" aria-live="polite"></p><div class="g"><button class="go">OK</button><button type="button" data-a="back">Cancel</button></div></form>`,
     parent: () => `<div class="osd"><h2>Parent menu</h2><div class="g">${TV ? (PUB && !S.rem ? '<p class="w">To choose shows, a daily limit and bedtime, switch on the tablet remote.</p>' : '<p class="w">Shows, daily limit and bedtime: use the tablet.</p>') + (PUB ? `<button class="w" data-a="rem">${S.rem ? "Switch off the tablet remote" : "Switch on the tablet remote"}</button>` : "") : '<button class="go w" data-a="rules">Define desired shows, limits and bedtime</button>'}${S.m !== "on" && allow() < 1800 ? '<button class="w" data-a="x30">Allow 30 more minutes</button>' : S.m === "asleep" ? '<button class="go w" data-a="wake">Wake the TV</button>' : S.bud > 0 ? '<button data-a="s1">Add 1 story</button><button data-a="m15">Add 15 minutes</button><button data-a="new">Choose a new time</button><button data-a="bed">Go to sleep now</button>' : ""}<label><input type="radio" name="jo" value=""${S.join ? "" : " checked"}>Start stories at the beginning</label><label><input type="radio" name="jo" value="1"${S.join ? " checked" : ""}>Join in progress</label><p class="w"><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${ep()[2]}">Open this story on YouTube</a></p><button class="go w" data-a="back">Done</button></div></div>`
   };
@@ -1278,6 +1356,15 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
       save();
       tell("Volume " + S.vol / 10);
     },
+    cc(v) {
+      S.cc = v === void 0 ? +!S.cc : +!!v;
+      save();
+      subs();
+      ccs = pl && ready ? ep()[2] : "";
+      const b = $("screen").querySelector("[data-a=cc]");
+      if (b) b.textContent = "Subtitles: " + (S.cc ? "on" : "off");
+      tell("Subtitles " + (S.cc ? "on" : "off"));
+    },
     gate() {
       if (PUB && !S.ok) {
         view = "agree";
@@ -1425,6 +1512,7 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
     }
     if (d.a === "retry") return play2();
     if (d.a === "gate") return act("gate");
+    if (d.a === "cc") return act("cc");
     if (d.a === "rules") {
       panel = true;
       act("stay");
@@ -1493,6 +1581,7 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
   };
   $("tb").onclick = () => $("shelf").scrollIntoView({ behavior: "smooth" });
   $("gate").onclick = () => act("gate");
+  $("ccb").onclick = () => act("cc");
   const favs = (b) => {
     const a = b.dataset.f.split(",");
     act("fav", +a[0], +a[1]);
