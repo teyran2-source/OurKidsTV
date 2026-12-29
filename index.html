@@ -1596,6 +1596,15 @@ button:disabled {
 #panel header .k {
   flex: none;
 }
+#panel section > p {
+  max-width: none;
+}
+@media (min-width: 700px) {
+  #panel .why p {
+    text-align: justify;
+    text-wrap: pretty;
+  }
+}
 #panel .howto {
   padding: 8px 0 24px;
 }
