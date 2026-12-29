@@ -415,6 +415,15 @@
     }
     if (!panel) {
       mk = null;
+      gd = false;
+      return;
+    }
+    if (gd) {
+      if (ok2 !== "gd") {
+        b.innerHTML = `<header><h2>How to add a show of your own</h2><button class="k" data-p="gx">Back</button></header><div class="howto">${GUIDE}<button class="k big1" data-p="gx">Back</button></div>`;
+        b.scrollTop = 0;
+        ok2 = "gd";
+      }
       return;
     }
     if (mk) {
@@ -429,13 +438,16 @@
     const pick = (n, l, a, f) => `<label><span>${l}</span><select data-r="${n}">${a.map((v) => `<option value="${v}"${v === S[n] ? " selected" : ""}>${f(v)}</option>`).join("")}</select></label>`;
     const nh = (k) => L(k).filter((_, i) => can(k, i)).length, gn = K.reduce((s, k) => s + L(k).filter((e) => S.gone[kid(e)]).length, 0);
     const sw = (k, i, on, l) => `<label class="sw"><input type="checkbox" data-k="${k}" data-i="${i}"${on ? " checked" : ""}><span>${l}</span></label>`;
-    const h = `<header><h2>Shows, limits and bedtime</h2><button class="k" id="px" data-p="x">Done</button></header>
+    const h = `<header><h2>Define desired shows, limits and bedtime</h2><button class="k" id="px" data-p="x">Done</button></header>
 <section><h3>Time</h3><div class="flds">${pick("lim", "Most TV in one day", LIM, (v) => v ? v < 60 ? v + " minutes" : v / 60 + (v === 60 ? " hour" : " hours") : "No limit")}${pick("bt", "Bedtime", [""].concat(BED), (v) => v ? T(v) : "Not set")}${S.bt ? pick("wk", "TV is back at", WAKE, T) : ""}</div>
 ${S.bt ? `<label class="sw"><input type="checkbox" data-r="calm"${S.calm ? " checked" : ""}><span>Only calm shows (\u263E) in the last hour before bedtime</span></label><p>At bedtime the TV lets the story finish, for up to 10 minutes, and then falls asleep.</p>` : ""}
 ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim * 60 + S.xtra) / 60)} minutes.</p>` : ""}</section>
 <section><h3>Who is watching?</h3><p>Tick the age of each child. The best matches get a green \u2713 in the guide. With several children, those are the shows that suit the most of them.</p><div class="ages">${[2, 3, 4, 5, 6, 7, 8, 9].map((a) => `<label><input type="checkbox" data-g="${a}"${S.ages.includes(a) ? " checked" : ""}><span>${a}${a === 9 ? "+" : ""}</span></label>`).join("")}</div>${S.ages.length ? `<p>${K.filter(best).length} of ${K.length} shows are the best match for ${who(S.ages)}.</p>` : ""}</section>
+<section><h3>How these shows were chosen</h3>
+<p>We looked for gentle shows that teach something, such as kindness, feelings, nature, reading or early science, and that move more slowly than most new cartoons. Many are older favorites. We left out films, long mixes and a few stories about war, loss or frightening things. The ages and the calm mark (\u263E) are our own estimates, not official ratings, and we have not watched every episode.</p>
+<p><b>The legal limits.</b> The shows belong to their studios. This project is not connected to or approved by them. So we use only official or studio-linked YouTube channels, never fan copies, and play every video in YouTube's own player. We cannot download shows, remove YouTube's ads, or offer a show that its owner has not put on YouTube. That is why some favorites, such as the original Blue's Clues, are missing. Owners can also remove a video or block it in some countries.</p></section>
 <section><h3>Shows by age</h3><p>Untick a show or a story to hide it from the children. Ages are a guide, so you know best.</p>${[2, 3, 4, 5, 6, 7, 8, 9].filter((a) => K.some((k) => C[k].a[0] === a)).map((a) => `<h4>From age ${a}</h4><ul>${K.filter((k) => C[k].a[0] === a).map((k) => `<li${best(k) ? ' class="fit"' : ""}>${icon(k)}${sw(k, -1, !S.hide[k], (S.fav[k] ? "\u2605 " : "") + esc(C[k].n) + (C[k].calm ? " \u263E" : "") + `<small>Ages ${span(k)}${good(k).length ? (best(k) ? " \u2713" : "") + " Good for " + who(good(k)) : ""}</small>`)}<button class="lk" data-p="o" data-k="${k}" aria-expanded="${pop === k}">${nh(k)} of ${L(k).length} stories</button>${pop === k ? `<div class="eps">${L(k).map((e, i) => S.gone[kid(e)] ? `<p>${esc(first(e[0]))}: not on YouTube right now</p>` : sw(k, i, !S.hid[kid(e)], esc(e[0]))).join("")}<button class="lk" data-p="a" data-k="${k}">Show all of these</button></div>` : ""}</li>`).join("")}</ul>`).join("")}</section>
-<section><h3>Your own shows</h3><p>Add any show that is on YouTube, one video at a time or a whole playlist. Choose the show's official channel, and watch a little first.</p>${S.own.length ? `<ul>${S.own.map((o) => `<li>${icon(o.id)}<b>${esc(o.n)}</b><span><button class="lk" data-p="oe" data-k="${o.id}">Change</button><button class="lk" data-p="oc" data-k="${o.id}">${copied === o.id ? "Copied" : "Copy to share"}</button><button class="lk" data-p="od" data-k="${o.id}">${del === o.id ? "Tap again to remove" : "Remove"}</button></span></li>`).join("")}</ul>` : ""}<button class="k" data-p="on">Add a show</button></section>
+<section><h3>Your own shows</h3><p>Add any show that is on YouTube, one video at a time or a whole playlist. Choose the show's official channel, and watch a little first.</p><button class="k" data-p="gd">Guide: how to add a show</button>${S.own.length ? `<ul>${S.own.map((o) => `<li>${icon(o.id)}<b>${esc(o.n)}</b><span><button class="lk" data-p="oe" data-k="${o.id}">Change</button><button class="lk" data-p="oc" data-k="${o.id}">${copied === o.id ? "Copied" : "Copy to share"}</button><button class="lk" data-p="od" data-k="${o.id}">${del === o.id ? "Tap again to remove" : "Remove"}</button></span></li>`).join("")}</ul>` : ""}<button class="k" data-p="on">Add a show</button></section>
 <section><h3>Memory</h3><p>Each show remembers its last story and where it stopped. A tick marks stories watched to the end.</p><button class="k" data-p="f">${sure ? "Tap again to forget everything" : "Forget what was watched"}</button></section>
 <section><h3>Missing videos</h3><p>${SIM ? "On your website, the TV looks once a week for stories that YouTube has removed and skips them." : (S.chkn ? "Checking now. This takes a minute or two." : S.chk ? "Last checked " + new Date(S.chk).toLocaleDateString() + ". " + (gn ? gn + (gn === 1 ? " story is" : " stories are") + " missing, so the TV skips " + (gn === 1 ? "it." : "them.") : "Every story is there.") : "Not checked yet.") + " The TV checks by itself once a week."}</p>${SIM ? "" : `<button class="k" data-p="c"${S.chkn ? " disabled" : ""}>Check now</button>`}</section>`;
     if (h !== ok2) {
@@ -1051,7 +1063,7 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
     now: () => `<div class="osd"><p>Channel ${S.ch}</p><h2>${esc(C[S.ch].n)}</h2><p>${esc(first(ep()[0]))}</p></div>`,
     pause: () => `<div class="osd"><h2>Paused</h2><p>${esc(first(ep()[0]))}</p><button class="go" data-a="play">Play</button>${TV ? '<button data-a="gate">Grown-ups</button>' : ""}</div>`,
     code: () => `<form class="osd"><h2>${S.pin ? "Grown-ups: enter your code" : "Grown-ups: choose a 4-digit code"}</h2>${S.pin ? "" : "<p>You will need it to wake the TV or add time.</p>"}<input class="f" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4-digit code" aria-describedby="err"><p class="err" id="err" aria-live="polite"></p><div class="g"><button class="go">OK</button><button type="button" data-a="back">Cancel</button></div></form>`,
-    parent: () => `<div class="osd"><h2>Parent menu</h2><div class="g">${TV ? (PUB && !S.rem ? '<p class="w">To choose shows, a daily limit and bedtime, switch on the tablet remote.</p>' : '<p class="w">Shows, daily limit and bedtime: use the tablet.</p>') + (PUB ? `<button class="w" data-a="rem">${S.rem ? "Switch off the tablet remote" : "Switch on the tablet remote"}</button>` : "") : '<button class="go w" data-a="rules">Shows, limits and bedtime</button>'}${S.m !== "on" && allow() < 1800 ? '<button class="w" data-a="x30">Allow 30 more minutes</button>' : S.m === "asleep" ? '<button class="go w" data-a="wake">Wake the TV</button>' : S.bud > 0 ? '<button data-a="s1">Add 1 story</button><button data-a="m15">Add 15 minutes</button><button data-a="new">Choose a new time</button><button data-a="bed">Go to sleep now</button>' : ""}<label><input type="radio" name="jo" value=""${S.join ? "" : " checked"}>Start stories at the beginning</label><label><input type="radio" name="jo" value="1"${S.join ? " checked" : ""}>Join in progress</label><p class="w"><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${ep()[2]}">Open this story on YouTube</a></p><button class="go w" data-a="back">Done</button></div></div>`
+    parent: () => `<div class="osd"><h2>Parent menu</h2><div class="g">${TV ? (PUB && !S.rem ? '<p class="w">To choose shows, a daily limit and bedtime, switch on the tablet remote.</p>' : '<p class="w">Shows, daily limit and bedtime: use the tablet.</p>') + (PUB ? `<button class="w" data-a="rem">${S.rem ? "Switch off the tablet remote" : "Switch on the tablet remote"}</button>` : "") : '<button class="go w" data-a="rules">Define desired shows, limits and bedtime</button>'}${S.m !== "on" && allow() < 1800 ? '<button class="w" data-a="x30">Allow 30 more minutes</button>' : S.m === "asleep" ? '<button class="go w" data-a="wake">Wake the TV</button>' : S.bud > 0 ? '<button data-a="s1">Add 1 story</button><button data-a="m15">Add 15 minutes</button><button data-a="new">Choose a new time</button><button data-a="bed">Go to sleep now</button>' : ""}<label><input type="radio" name="jo" value=""${S.join ? "" : " checked"}>Start stories at the beginning</label><label><input type="radio" name="jo" value="1"${S.join ? " checked" : ""}>Join in progress</label><p class="w"><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${ep()[2]}">Open this story on YouTube</a></p><button class="go w" data-a="back">Done</button></div></div>`
   };
   /* every button ends up here; the remote sends the same names to the TV */
   const LIM = [0, 30, 45, 60, 90, 120, 180], half = (a, b) => {
@@ -1542,7 +1554,8 @@ ${S.lim ? `<p>Watched today: ${Math.round(S.used / 60)} of ${Math.round((S.lim *
   addEventListener("resize", () => {
     if (!REM) spot2(true);
   });
-  let sure = false, onlyF = false, mk = null, copied = 0, del = 0, lp = null;
+  const GUIDE = "<p>You can add any show that YouTube allows to play on other websites. It becomes a channel of its own, with its own tapes, favorites and memory. The first one takes about five minutes.</p>\n<h3>1. Find the show's official channel</h3>\n<p>Search for the show on YouTube, then look at who uploaded it.</p>\n<ul><li><b>Good signs:</b> the channel has the name of the show, its studio or its TV network, and the studio's own website links to it.</li>\n<li><b>Warning signs:</b> a person's name, a mirrored or shrunken picture, strange voices, or titles such as \u201Call episodes HD free\u201D. These are usually copies made without permission. They often disappear, and nobody has checked them.</li></ul>\n<h3>2. Watch a little first</h3>\n<p>Watch the start, the middle and the end of one story. Ask yourself:</p>\n<ul><li>Is it slow and quiet enough for my child?</li><li>Is there anything frightening, unkind or trying to sell something?</li><li>Is it a whole story, and not a short clip or a mix of many?</li></ul>\n<h3>3. Copy the link</h3>\n<ul><li><b>One story:</b> open the video, press <b>Share</b>, then <b>Copy link</b>.</li>\n<li><b>Many stories:</b> open the show's playlist and copy its address. A playlist link has <b>list=</b> in it.</li></ul>\n<h3>4. Add it to the TV</h3>\n<ol><li>Open <b>Grown-ups</b> and type your code.</li>\n<li>Choose <b>Define desired shows, limits and bedtime</b>, go down to <b>Your own shows</b>, and press <b>Add a show</b>.</li>\n<li>Write the name and choose the ages. Tick <b>Extra calm show</b> only for quiet shows, because they can play in the last hour before bedtime. Tick <b>Older show with a square picture</b> if the video has black bars at its sides.</li>\n<li>For a playlist, paste the link under <b>Playlist link</b> and press <b>Get the stories</b>. For single videos, paste one link on each line under <b>Stories</b>.</li>\n<li>Press <b>Save this show</b>. Your show is now in the channel guide.</li></ol>\n<p>You can name a story by writing the name and a line before its link, like this:</p>\n<p><code>The Lost Kite | https://youtu.be/...</code></p>\n<p>A story without a name is called \u201CStory 1\u201D, and gets its real name the first time it plays.</p>\n<h3>5. Test it</h3>\n<p>Play one story before your child does. If it does not start, its owner probably does not allow it on other websites, or it is blocked in your country. The TV cannot change that, so choose another video.</p>\n<h3>Change, share or remove a show</h3>\n<ul><li><b>Change</b> lets you add or delete stories. <b>Remove</b> takes the show off the TV.</li>\n<li><b>Copy to share</b> copies the whole show as text. Send it to another family, and they paste it into their <b>Stories</b> box.</li></ul>\n<h3>Good to know</h3>\n<ul><li>Shows you add are saved only on the device where the TV plays. Add them there, or with the tablet remote connected to it.</li>\n<li>You can add up to 30 shows, with up to 200 stories in each.</li>\n<li>Only YouTube works. Netflix, Disney+ and files on your computer cannot be added.</li>\n<li>YouTube may show ads in these videos too.</li>\n<li>Nobody checks the shows you add, so the choice is yours. Please use only official channels, because the shows belong to their owners.</li></ul>\n";
+  let sure = false, onlyF = false, mk = null, gd = false, gt = 0, copied = 0, del = 0, lp = null;
   /* the "add a show" form. A show can also be pasted as text, which is how families share them */
   const ageOpt = (v) => [2, 3, 4, 5, 6, 7, 8, 9].map((a) => `<option${a === v ? " selected" : ""}>${a}</option>`).join("");
   const asText = (o) => `Show: ${o.n}
@@ -1575,6 +1588,13 @@ Picture: ${o.wide ? "wide" : "square"}
   };
   /* a pasted show starts with lines such as "Show: name": move those into the boxes above */
   /* ---- parent page: which shows, how long, until when ---- */
+  /* reading the guide counts as using the parent page, so it does not close by itself */
+  $("panel").addEventListener("scroll", () => {
+    if (gd && now() - gt > 30) {
+      gt = now();
+      act("stay");
+    }
+  });
   $("panel").addEventListener("submit", (e) => {
     e.preventDefault();
     saveOwn2();
@@ -1595,6 +1615,15 @@ Picture: ${o.wide ? "wide" : "square"}
       act("stay");
       rules2();
       $("on").focus();
+      return;
+    }
+    if (p === "gd" || p === "gx") {
+      gd = p === "gd";
+      ok2 = "";
+      act("stay");
+      rules2();
+      const n = $("panel").querySelector(gd ? "[data-p=gx]" : "[data-p=gd]");
+      if (n) n.focus({ preventScroll: gd });
       return;
     }
     if (p === "ox") {
@@ -1673,6 +1702,11 @@ Picture: ${o.wide ? "wide" : "square"}
   };
   $("panel").onkeydown = (e) => {
     if (e.key === "Escape") {
+      if (gd) {
+        gd = false;
+        ok2 = "";
+        return rules2();
+      }
       if (mk) {
         mk = null;
         ok2 = "";

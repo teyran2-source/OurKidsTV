@@ -9,8 +9,8 @@ A free 1990s-style TV for young children. It plays 900 gentle stories on 25 chan
 Open the website link on a computer, tablet or phone. A grown-up agrees to the terms, chooses a 4-digit code, and picks how long to watch.
 
 - **On a big TV:** open the same address in the TV's browser with `?tv` at the end.
-- **Choose shows, a daily limit, bedtime and ages:** Grown-ups → Shows, limits and bedtime.
-- **Add a show:** on the same page, choose Add a show and paste a YouTube link or playlist. Use Copy to share to send your show to another family.
+- **Choose shows, a daily limit, bedtime and ages:** Grown-ups → Define desired shows, limits and bedtime.
+- **Add a show:** on the same page, choose Add a show and paste a YouTube link or playlist. Use Copy to share to send your show to another family. The full guide is in `add-a-show.html`.
 - **Need ideas?** See the show list in `shows.html`.
 
 Settings stay on each device, so sharing the link shares nothing about your family.
@@ -30,6 +30,7 @@ To change the shows for everyone who uses your link, open `shows.js`, press the 
 | --- | --- |
 | `shows.js` | The channels and stories. The one to edit |
 | `shows.html` | The suggested show list for families |
+| `add-a-show.html` | Guide for parents: how to add their own shows |
 | `index.html` | The page and its look |
 | `app.js` | How the TV works |
 | `terms.html` | Terms and privacy. Keep it correct if you change the app |
