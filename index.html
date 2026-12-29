@@ -712,6 +712,8 @@ button:disabled {
   top: 0;
   height: 100dvh;
   overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: #7f93f0 #101d6e;
   background: #101d6e;
   color: #fff;
   border-right: 5px solid #c9cbd1;
@@ -875,20 +877,20 @@ button:disabled {
 }
 .fl {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   padding: 4px 8px;
 }
 .fl button {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 44px;
   border: 2px solid #7f93f0;
   border-radius: 6px;
   background: none;
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 0 6px;
+  padding: 0 3px;
   white-space: nowrap;
 }
 .fl [aria-pressed=true] {
@@ -1402,6 +1404,7 @@ button:disabled {
 @media (max-width: 1099px) {
   .rem .guide {
     position: static;
+    scrollbar-gutter: auto;
     height: auto;
     width: 42%;
     box-shadow: none;
